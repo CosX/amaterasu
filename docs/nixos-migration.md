@@ -206,7 +206,8 @@ scripts/pvc-pull.sh default home-assistant-config-root /var/lib/home-assistant/ 
 scripts/pvc-pull.sh default adguard-pvc /var/lib/AdGuardHome/                     # wipe dest first
 kubectl --context $C -n default delete svc adguard-service   # releases .66 from Cilium L2
 ```
-- HA `configuration.yaml`: add `http: {use_x_forwarded_for: true, trusted_proxies: [127.0.0.1, ::1]}`.
+- HA: add `127.0.0.1` and `::1` to `trusted_proxies` in `.storage/http` (HA stop first). HA
+  migrated its `http:` YAML into that file, so editing `configuration.yaml` does nothing.
 - AdGuard `AdGuardHome.yaml`: replace the per-host rewrites with `*.solgard.solutions` and
   `unifi` → `192.168.1.10` (drops dead n8n/longhorn/openclaw/ollama/flaresolverr entries).
 - Set `homelab.cutover.{dns,tunnel,hardware} = true`, commit, rsync, `nixos-rebuild boot`

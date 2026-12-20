@@ -31,9 +31,9 @@
 
   config = {
     homelab.cutover = {
-      dns = false;
-      tunnel = false;
-      hardware = false;
+      dns = true;
+      tunnel = true;
+      hardware = true;
     };
 
     networking.hostName = "homelab";
