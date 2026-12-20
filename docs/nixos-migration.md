@@ -235,6 +235,8 @@ kubectl --context $C -n default delete svc adguard-service   # releases .66 from
 start a59 + pau; k8s scales back up (`kubectl scale ... --replicas=1`, recreate `adguard-service`
 via `kubectl apply -k adguard/`), set the flags back to false.
 
+Done 2026-12-20 23:15. All checks above passed; NVENC verified with a test encode.
+
 ## 5. Decommission
 
 - Talos VMs are all stopped (not deleted). Keep homelab at 16 GB; leaves ~11 GB for Proxmox + NAS.
