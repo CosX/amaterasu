@@ -14,6 +14,10 @@
   sops.secrets.adguard-sync-env = { };
   environment.etc."adguardhome-sync.yaml".text = ''
     cron: "*/5 * * * *"
+    # Its web API defaults to :8080, which UniFi needs for device inform (both use
+    # the host network). Not opened in the firewall.
+    api:
+      port: 8089
     runOnStart: true
     origin:
       url: "http://127.0.0.1:3000"

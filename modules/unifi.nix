@@ -30,8 +30,10 @@ let
   '';
 in
 {
-  # MONGO_INITDB_ROOT_USERNAME, MONGO_INITDB_ROOT_PASSWORD, MONGO_PASS
+  # Mongo gets MONGO_INITDB_ROOT_USERNAME, MONGO_INITDB_ROOT_PASSWORD and MONGO_PASS
+  # (read by the init script); UniFi only gets MONGO_PASS.
   sops.secrets.unifi-mongo-env = { };
+  sops.secrets.unifi-env = { };
 
   virtualisation.oci-containers.containers = {
     unifi-mongo = {
@@ -62,7 +64,7 @@ in
         MONGO_USER = "unifi";
         MONGO_AUTHSOURCE = "unifi";
       };
-      environmentFiles = [ config.sops.secrets.unifi-mongo-env.path ]; # MONGO_PASS
+      environmentFiles = [ config.sops.secrets.unifi-env.path ]; # MONGO_PASS
       volumes = [ "/var/lib/unifi:/config" ];
       extraOptions = [ "--network=host" ];
     };
