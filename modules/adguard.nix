@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 {
   # Config (AdGuardHome.yaml + data/) is copied from the k8s adguard-pvc into
   # /var/lib/AdGuardHome and stays UI-editable; only the web listener is pinned
@@ -10,7 +10,9 @@
   };
   homelab.vhosts.adguard.upstream = "http://127.0.0.1:3000";
 
-  # Pushes config to the secondary AdGuard on the Pi (192.168.1.58).
+  # Pushes config to the secondary AdGuard on the Pi (192.168.1.58). Only after the
+  # DNS cutover: until then k8s AdGuard is the origin and has its own sync, and running
+  # this too made the Pi flip between the two configs every 5 minutes.
   sops.secrets.adguard-sync-env = { };
   environment.etc."adguardhome-sync.yaml".text = ''
     cron: "*/5 * * * *"
@@ -24,7 +26,7 @@
     replicas:
       - url: "http://192.168.1.58"
   '';
-  virtualisation.oci-containers.containers.adguardhome-sync = {
+  virtualisation.oci-containers.containers.adguardhome-sync = lib.mkIf config.homelab.cutover.dns {
     image = "ghcr.io/bakito/adguardhome-sync:latest";
     cmd = [ "run" "--config" "/config/adguardhome-sync.yaml" "--replica-auto-setup" ];
     environmentFiles = [ config.sops.secrets.adguard-sync-env.path ];
