@@ -17,15 +17,17 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 |---|---|
 | Media | Jellyfin (NVENC on a passed-through NVIDIA card), Sonarr, Radarr, Prowlarr, Seerr, qBittorrent behind Gluetun, FlareSolverr |
 | Photos | Immich and its machine-learning service |
-| Home | Home Assistant (container, Zigbee stick passed through), UniFi Network |
+| Home | Home Assistant (container, Zigbee stick passed through), UniFi Network with MongoDB 7 |
 | DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |
 | Files | Syncthing, ConvertX |
 | Monitoring | Prometheus with node and blackbox exporters, Grafana |
 | Web | My blog, a Homepage dashboard, a proxy to the Proxmox UI |
 | Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
 
-Most of these are plain NixOS modules. Home Assistant, qBittorrent, Gluetun, FlareSolverr,
-adguardhome-sync and my own sites run as Podman containers.
+Most of these are plain NixOS modules. Home Assistant, UniFi, qBittorrent, Gluetun,
+FlareSolverr, adguardhome-sync and my blog run as Podman containers. UniFi is a container
+because nixpkgs only has MongoDB 7 as a source build, and compiling it ran this VM out of
+memory.
 
 Caddy serves `*.solgard.solutions` with one wildcard certificate from Let's Encrypt
 (DNS-01 through Cloudflare). Outside traffic comes in through a Cloudflare tunnel, so the

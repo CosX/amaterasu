@@ -40,7 +40,7 @@
     time.timeZone = "Europe/Oslo";
     i18n.defaultLocale = "en_US.UTF-8";
 
-    nixpkgs.config.allowUnfree = true; # nvidia, unifi
+    nixpkgs.config.allowUnfree = true; # nvidia
 
     # The Proxmox host has ~30 GB usable, shared with the NAS, so this VM runs lean (7 GB while
     # Talos still runs, ~16 GB after). Compressed swap in RAM absorbs spikes from
