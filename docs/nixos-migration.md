@@ -177,8 +177,13 @@ ssh $H systemctl start immich-server immich-machine-learning
 ssh $H journalctl -u immich-server | grep -i 'media location'   # /data -> /srv/nas/immich path rewrite
 ```
 
-UniFi: download a fresh backup (Settings → System → Backups) or use `unifi/unifi-backup/autobackup`,
-scale k8s unifi + mongodb to 0, open `https://unifi.solgard.solutions` → restore from backup.
+UniFi (same 10.6.109 / mongo 7.0.50 both sides, so no UI restore needed): scale k8s `unifi`
+to 0, `mongodump --archive --gzip` from `unifi-mongodb-0` (root creds from its env), and on
+the VM stop podman-unifi and `mongorestore --drop --nsInclude 'unifi*.*'` into unifi-mongo.
+From the k8s `config-unifi-0` volume copy `data/system.properties` and `data/keystore`, but
+keep the VM's `db.mongo.uri`/`statdb.mongo.uri` lines (k8s host and password). The k8s
+`uuid` keeps UI.com remote access. Devices inform to `http://unifi:8080/inform`, so flipping
+the `unifi` rewrite in AdGuard to .10 moves them; the controller then pins them to the IP.
 Devices re-inform to the new IP; if not, `set-inform http://192.168.1.10:8080/inform` via SSH on each.
 
 ## 4. Cutover: hardware + network (one window)
