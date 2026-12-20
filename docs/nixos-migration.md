@@ -143,7 +143,10 @@ Others:
 
 Syncthing: only the config matters (device ID and keys). On k8s the folders (`Sync`, `Obsidian`)
 lived on the container's own disk and re-synced from peers after each restart; the 400 Gi data
-PVC is empty. After the copy, set each folder's path to `/srv/nas/syncthing/<name>` in the UI.
+PVC is empty. Copy only `cert.pem`, `key.pem`, `https-*.pem` and `config.xml` (the v1
+index DB is useless to Syncthing 2 with new paths), rewrite the folder paths in `config.xml`
+to `/srv/nas/syncthing/<name>`, create `<path>/.stfolder`, then start. Scale the k8s
+StatefulSet to 0 first: two instances with one device ID fight over connections.
 
 ### Databases
 

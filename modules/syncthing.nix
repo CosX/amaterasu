@@ -2,8 +2,7 @@
 {
   # Config (keys, devices, folders) is copied from the k8s config volume and stays
   # UI-managed. On k8s the folders lived on the container's own disk and were
-  # re-synced from peers after every restart; point them at /srv/nas/syncthing in
-  # the UI after the copy.
+  # re-synced from peers after every restart. Here they live under /srv/nas/syncthing.
   services.syncthing = {
     enable = true;
     dataDir = "/srv/nas/syncthing";
