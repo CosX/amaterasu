@@ -91,7 +91,19 @@
     "d /var/lib/gluetun 0700 root root -"
     "d /var/lib/qbittorrent 0750 media media -"
   ];
-  systemd.services.podman-qbittorrent.unitConfig.RequiresMountsFor = [ "/srv/nas/downloads" ];
+  systemd.services.podman-qbittorrent = {
+    unitConfig.RequiresMountsFor = [ "/srv/nas/downloads" ];
+    # dependsOn only waits for the gluetun container to start. If qBittorrent comes up
+    # before the tunnel and its DNS work, its tracker announces time out and stay broken
+    # until a restart, so wait for gluetun's health endpoint first.
+    preStart = ''
+      until ${config.virtualisation.podman.package}/bin/podman exec gluetun \
+          wget -q -T 3 -O /dev/null http://127.0.0.1:9999; do
+        sleep 3
+      done
+    '';
+    serviceConfig.TimeoutStartSec = lib.mkForce 300;
+  };
 
   homelab.vhosts = {
     jellyfin.upstream = "http://127.0.0.1:8096";
