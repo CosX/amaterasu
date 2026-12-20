@@ -89,7 +89,7 @@ Test any vhost before DNS moves: `curl --resolve grafana.solgard.solutions:443:1
 
 ## 2. Stateless
 
-blog, cube-site, convertx (pull its PVC, below), homepage, grafana/prometheus, proxmox proxy:
+blog, convertx (pull its PVC, below), homepage, grafana/prometheus, proxmox proxy:
 already running after install. Grafana admin password: `sops -d --extract '["grafana-admin-password"]' secrets/homelab.yaml`.
 
 ## 3. Stateful, one at a time

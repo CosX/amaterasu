@@ -16,12 +16,6 @@ in
       login = ghcrLogin;
       ports = [ "127.0.0.1:8101:80" ];
     };
-    cube-site = {
-      image = "ghcr.io/cosx/cube-site:latest";
-      login = ghcrLogin;
-      ports = [ "127.0.0.1:8102:8080" ];
-      environment.ASPNETCORE_ENVIRONMENT = "Production";
-    };
     convertx = {
       image = "ghcr.io/c4illin/convertx:latest";
       ports = [ "127.0.0.1:8103:3000" ];
@@ -45,5 +39,4 @@ in
       '';
     };
   };
-  # cube-site had no ingress in k8s either; reachable on 127.0.0.1:8102 only.
 }

@@ -21,7 +21,7 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 | DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |
 | Files | Syncthing, ConvertX |
 | Monitoring | Prometheus with node and blackbox exporters, Grafana |
-| Web | My blog, a small static site, a Homepage dashboard, a proxy to the Proxmox UI |
+| Web | My blog, a Homepage dashboard, a proxy to the Proxmox UI |
 | Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
 
 Most of these are plain NixOS modules. Home Assistant, qBittorrent, Gluetun, FlareSolverr,
