@@ -1,0 +1,5 @@
+age.key
+*.agekey
+result
+result-*
+.direnv/
