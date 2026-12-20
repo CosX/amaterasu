@@ -1,17 +1,96 @@
 # amaterasu
 
-NixOS configuration for a single-VM home lab on Proxmox: media stack, Immich, Home Assistant,
-AdGuard, UniFi, monitoring, behind Caddy/ACME and a Cloudflare tunnel.
+NixOS config for my home lab. Everything runs on one VM (`homelab`, 192.168.1.10) on a
+Proxmox box with 32 GB of RAM that also serves NFS.
 
-- `flake.nix` – entry point, `nixosConfigurations.homelab`
-- `hosts/homelab/` – VM hardware, disk layout (disko), network
-- `modules/` – one file per service
-- `secrets/homelab.yaml` – sops-nix secrets, age-encrypted
-- `docs/nixos-migration.md` – runbook for moving off the old Talos/k8s cluster
+It used to be a three-node Talos Kubernetes cluster. That worked, but about 8 GB of RAM
+went to Kubernetes itself (three API servers, Cilium, Longhorn) to run things that never
+needed more than one node. I wanted to keep the part I liked, a git repo that describes the
+whole machine, and drop the rest.
 
-Deployed by [comin](https://github.com/nlewo/comin), which polls `main` and switches the host.
+## What runs on it
+
+| Area | Services |
+|---|---|
+| Media | Jellyfin (NVENC on a passed-through NVIDIA card), Sonarr, Radarr, Prowlarr, Seerr, qBittorrent behind Gluetun, FlareSolverr |
+| Photos | Immich and its machine-learning service |
+| Home | Home Assistant (container, Zigbee stick passed through), UniFi Network |
+| DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |
+| Files | Syncthing, ConvertX |
+| Monitoring | Prometheus with node and blackbox exporters, Grafana |
+| Web | My blog, a small static site, a Homepage dashboard, a proxy to the Proxmox UI |
+| Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
+
+Most of these are plain NixOS modules. Home Assistant, qBittorrent, Gluetun, FlareSolverr,
+adguardhome-sync and my own sites run as Podman containers.
+
+Caddy serves `*.solgard.solutions` with one wildcard certificate from Let's Encrypt
+(DNS-01 through Cloudflare). Outside traffic comes in through a Cloudflare tunnel, so the
+router has no port forwards. Media, the photo library and Syncthing folders stay on the NAS
+and are mounted over NFS. The VM disk only holds service state under `/var/lib`.
+
+## Layout
+
+```
+flake.nix               inputs: nixpkgs (unstable), disko, sops-nix, comin
+hosts/homelab/
+  default.nix           host settings, cutover flags, comin, zram
+  disko.nix             disk layout: GPT, 512M ESP, ext4 root on /dev/sda
+  hardware.nix          Proxmox guest (q35, OVMF)
+  network.nix           static IP, firewall
+modules/                one file per service
+secrets/homelab.yaml    sops-nix secrets, encrypted with age
+scripts/pvc-pull.sh     copies a Kubernetes PVC onto this host during the migration
+docs/nixos-migration.md the migration runbook
+```
+
+To put a service behind Caddy, set one option in its module:
+
+```nix
+homelab.vhosts.grafana.upstream = "http://127.0.0.1:3001";
+```
+
+`modules/proxy.nix` turns that into `grafana.solgard.solutions` with the wildcard cert.
+
+## Deploying
+
+[comin](https://github.com/nlewo/comin) runs on the host. It polls `main` every minute and
+switches to the new config when a commit lands, so pushing to `main` is the deploy. The repo
+is public, so comin needs no token.
+
+To deploy by hand, or to try a change before pushing:
 
 ```bash
 nix flake check
 nixos-rebuild switch --flake .#homelab --target-host root@192.168.1.10
 ```
+
+The first install used [nixos-anywhere](https://github.com/nix-community/nixos-anywhere)
+against the NixOS ISO. The steps are in [the runbook](docs/nixos-migration.md).
+
+## Secrets
+
+`secrets/homelab.yaml` is encrypted with [sops](https://github.com/getsops/sops) for a
+single age key. The host reads that key from `/var/lib/sops-nix/key.txt`, put there during
+install. The key is not in this repo, and the file is only safe to publish because of that.
+
+```bash
+SOPS_AGE_KEY_FILE=path/to/age.key sops secrets/homelab.yaml
+```
+
+## Migration status
+
+The move off Kubernetes happens one service at a time, with both systems running side by
+side. Three flags in `hosts/homelab/default.nix` decide when this host takes over things
+only one of them can have:
+
+- `homelab.cutover.dns`: the AdGuard IP, 192.168.1.66
+- `homelab.cutover.tunnel`: the Cloudflare tunnel connector
+- `homelab.cutover.hardware`: the GPU and the Zigbee stick
+
+While a flag is off, the cluster keeps that resource. The order of steps and the per-service
+data copies are in the runbook.
+
+One trap: the Immich database dump from the cluster only restores into the same Immich
+version or newer. `modules/immich.nix` checks this at eval time, so don't remove the
+assertion until the migration is done.
