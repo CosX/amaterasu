@@ -1,6 +1,4 @@
 {
-  # Single virtual disk. All service state lives under /var/lib on this disk;
-  # bulk data (media, photos, syncthing) stays on the NAS, see modules/storage.nix.
   disko.devices.disk.main = {
     type = "disk";
     device = "/dev/sda";

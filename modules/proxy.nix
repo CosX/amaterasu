@@ -4,9 +4,6 @@ let
   cfg = config.homelab.vhosts;
 in
 {
-  # Replaces cert-manager + Cilium ingress. Each service module adds
-  #   homelab.vhosts.<subdomain>.upstream = "http://127.0.0.1:<port>";
-  # and gets <subdomain>.solgard.solutions behind the wildcard cert.
   options.homelab.vhosts = lib.mkOption {
     default = { };
     type = lib.types.attrsOf (lib.types.submodule {

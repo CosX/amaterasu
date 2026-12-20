@@ -1,4 +1,3 @@
 creation_rules:
-  # sops-nix secrets for the NixOS host: encrypt every value.
   - path_regex: secrets/.*\.yaml$
     age: age165r3ay30lrcd9zja8f9895ylu20zqhmqgygv7u03d65637nw63ms8n668a

@@ -1,13 +1,11 @@
 { config, lib, ... }:
 let
-  # Outside the Cilium LB range (.60-.99). Reserve/exclude it on the BE800 before install.
   primaryIp = "192.168.1.10";
   dnsIp = "192.168.1.66";
 in
 {
   networking.useNetworkd = true;
   networking.useDHCP = false;
-  # AdGuard binds :53 itself; the resolved stub would collide with it.
   services.resolved.enable = false;
   networking.nameservers = [ "1.1.1.1" "192.168.1.58" ];
 
@@ -25,15 +23,15 @@ in
       80
       443
       53
-      8080 # unifi device inform
-      22000 # syncthing
+      8080
+      22000
     ];
     allowedUDPPorts = [
       53
-      3478 # unifi STUN
-      10001 # unifi discovery
-      22000 # syncthing QUIC
-      21027 # syncthing discovery
+      3478
+      10001
+      22000
+      21027
     ];
   };
 }

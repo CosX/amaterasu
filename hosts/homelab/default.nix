@@ -21,8 +21,6 @@
     ../../modules/pgadmin.nix
   ];
 
-  # Flip these during migration (phases 4-5 in the plan). While false, the
-  # k8s cluster still owns the shared resource and this host stays out of the way.
   options.homelab.cutover = {
     dns = lib.mkEnableOption "taking over 192.168.1.66 (AdGuard DNS) from the Cilium LB";
     tunnel = lib.mkEnableOption "running the Cloudflare tunnel connector on this host";
@@ -40,11 +38,8 @@
     time.timeZone = "Europe/Oslo";
     i18n.defaultLocale = "en_US.UTF-8";
 
-    nixpkgs.config.allowUnfree = true; # nvidia
+    nixpkgs.config.allowUnfree = true;
 
-    # The Proxmox host has ~30 GB usable, shared with the NAS, so this VM runs lean (7 GB while
-    # Talos still runs, ~16 GB after). Compressed swap in RAM absorbs spikes from
-    # immich-machine-learning and builds instead of the OOM killer.
     zramSwap = {
       enable = true;
       memoryPercent = 50;
@@ -71,14 +66,11 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDMTejFrW+GqcMz2pf1132UFbDvosfh726YKsNhOwJcy karl@solgard.solutions"
     ];
 
-    # The repo's admin age key is copied to this path at install time
-    # (nixos-anywhere --extra-files), so no re-encryption step is needed.
     sops = {
       defaultSopsFile = ../../secrets/homelab.yaml;
       age.keyFile = "/var/lib/sops-nix/key.txt";
     };
 
-    # Pull-based GitOps, the Flux replacement: polls the public repo and switches.
     services.comin = {
       enable = true;
       remotes = [

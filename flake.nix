@@ -2,8 +2,6 @@
   description = "amaterasu: single NixOS homelab host";
 
   inputs = {
-    # unstable: immich must be >= the v3.4.2 the k8s deployment already migrated the DB to
-    # (asserted in modules/immich.nix).
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     disko = {
       url = "github:nix-community/disko";

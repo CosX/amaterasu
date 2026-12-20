@@ -29,7 +29,6 @@ in
   homelab.vhosts = {
     blog.upstream = "http://127.0.0.1:8101";
     convertx.upstream = "http://127.0.0.1:8103";
-    # Self-signed cert on the Proxmox host.
     proxmox = {
       upstream = "https://192.168.1.2:8006";
       extraConfig = ''

@@ -1,9 +1,5 @@
 { config, lib, ... }:
 {
-  # Jellyfin + *arr run as the `media` user (uid 1057 / gid 1056) so they keep
-  # read/write on the NAS files the linuxserver containers created.
-  # Library paths (/tv, /movies, /data/*, /downloads) are bind-mounted in storage.nix.
-
   services.jellyfin = {
     enable = true;
     user = "media";
@@ -30,10 +26,8 @@
     dataDir = "/var/lib/radarr";
   };
   services.prowlarr.enable = true;
-  services.seerr.enable = true; # formerly Jellyseerr
+  services.seerr.enable = true;
 
-  # qBittorrent and FlareSolverr share gluetun's network namespace, so all their
-  # traffic goes through ProtonVPN. Ports are published on the gluetun container.
   sops.secrets.gluetun-env = { };
   virtualisation.oci-containers.containers = {
     gluetun = {
@@ -44,17 +38,14 @@
         VPN_PORT_FORWARDING = "on";
         PORT_FORWARD_ONLY = "on";
         FIREWALL_INPUT_PORTS = "8090,8191";
-        # podman default bridge, so the host can reach the published ports
         FIREWALL_OUTBOUND_SUBNETS = "10.88.0.0/16";
         TZ = "Europe/Oslo";
       };
       environmentFiles = [ config.sops.secrets.gluetun-env.path ];
       volumes = [ "/var/lib/gluetun:/gluetun" ];
       ports = [
-        # qbittorrent web UI. Not 8080: that belongs to unifi on the host, and qBittorrent
-        # rejects a Host header whose port differs from its own, so both sides use 8090.
         "127.0.0.1:8090:8090"
-        "127.0.0.1:8191:8191" # flaresolverr
+        "127.0.0.1:8191:8191"
       ];
       capabilities.NET_ADMIN = true;
       devices = [ "/dev/net/tun:/dev/net/tun" ];
@@ -93,9 +84,6 @@
   ];
   systemd.services.podman-qbittorrent = {
     unitConfig.RequiresMountsFor = [ "/srv/nas/downloads" ];
-    # dependsOn only waits for the gluetun container to start. If qBittorrent comes up
-    # before the tunnel and its DNS work, its tracker announces time out and stay broken
-    # until a restart, so wait for gluetun's health endpoint first.
     preStart = ''
       until ${config.virtualisation.podman.package}/bin/podman exec gluetun \
           wget -q -T 3 -O /dev/null http://127.0.0.1:9999; do

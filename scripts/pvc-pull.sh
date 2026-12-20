@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Copy a PVC's contents from the Talos cluster into a directory on the NixOS host.
-# The workload using the PVC must be scaled to 0 first (Longhorn RWO volumes
-# attach to one pod at a time, and SQLite files must not change mid-copy).
-#
-#   scripts/pvc-pull.sh <namespace> <pvc> <dest-dir> [owner]
-#   scripts/pvc-pull.sh media sonarr-config /var/lib/sonarr media:media
 set -euo pipefail
 
 ns=$1 pvc=$2 dest=$3 owner=${4:-}
