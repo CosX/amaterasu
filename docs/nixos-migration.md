@@ -108,12 +108,20 @@ pull media jellyfin-config   /var/lib/jellyfin media:media
 ssh $H systemctl start sonarr radarr prowlarr seerr jellyfin
 ```
 
+Wipe each destination first (`find /var/lib/<app>/ -mindepth 1 -delete`) so the empty
+first-boot state doesn't mix with the copy.
+
 Jellyfin moves before the GPU does (step 4). Until then set Dashboard → Playback →
 Hardware acceleration to **None**, or NVENC transcodes fail. Direct play is unaffected.
+The official image stored `<TranscodingTempPath>/cache/transcodes` in
+`config/encoding.xml`; Jellyfin won't start until that points at `/var/cache/jellyfin/transcodes`.
 
-Then in the UIs, point the apps at each other via localhost (cluster DNS names are gone):
-qBittorrent `127.0.0.1:8090`, FlareSolverr `http://127.0.0.1:8191`, Sonarr `:8989`,
-Radarr `:7878`, Prowlarr `:9696`, Jellyfin `:8096`. Library paths are unchanged.
+Then point the apps at each other via localhost (cluster DNS names like `prowlarr.media`
+and `qbittorrent:80` are gone): qBittorrent `127.0.0.1:8090`, FlareSolverr
+`http://127.0.0.1:8191`, Sonarr `:8989`, Radarr `:7878`, Prowlarr `:9696`, Jellyfin `:8096`.
+That covers the download client in Sonarr, Radarr and Prowlarr, the indexer base URLs in
+Sonarr and Radarr, Prowlarr's apps and FlareSolverr proxy, and Seerr's `settings.json`
+(stop seerr before editing). Library paths are unchanged.
 
 qBittorrent + gluetun:
 ```bash

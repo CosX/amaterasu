@@ -43,7 +43,7 @@
         SERVER_COUNTRIES = "Germany";
         VPN_PORT_FORWARDING = "on";
         PORT_FORWARD_ONLY = "on";
-        FIREWALL_INPUT_PORTS = "8080,8191";
+        FIREWALL_INPUT_PORTS = "8090,8191";
         # podman default bridge, so the host can reach the published ports
         FIREWALL_OUTBOUND_SUBNETS = "10.88.0.0/16";
         TZ = "Europe/Oslo";
@@ -51,7 +51,9 @@
       environmentFiles = [ config.sops.secrets.gluetun-env.path ];
       volumes = [ "/var/lib/gluetun:/gluetun" ];
       ports = [
-        "127.0.0.1:8090:8080" # qbittorrent web UI (host :8080 belongs to unifi)
+        # qbittorrent web UI. Not 8080: that belongs to unifi on the host, and qBittorrent
+        # rejects a Host header whose port differs from its own, so both sides use 8090.
+        "127.0.0.1:8090:8090"
         "127.0.0.1:8191:8191" # flaresolverr
       ];
       capabilities.NET_ADMIN = true;
@@ -64,6 +66,7 @@
         PUID = "1057";
         PGID = "1056";
         TZ = "Europe/Oslo";
+        WEBUI_PORT = "8090";
       };
       volumes = [
         "/var/lib/qbittorrent:/config"
