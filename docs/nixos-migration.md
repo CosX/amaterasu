@@ -121,6 +121,11 @@ Jellyfin moves before the GPU does (step 4). Until then set Dashboard → Playba
 Hardware acceleration to **None**, or NVENC transcodes fail. Direct play is unaffected.
 The official image stored `<TranscodingTempPath>/cache/transcodes` in
 `config/encoding.xml`; Jellyfin won't start until that points at `/var/cache/jellyfin/transcodes`.
+The database also keeps container paths: the library root (`BaseItems.Path` =
+`/config/root/default`) and every image (`BaseItemImageInfos.Path` = `/config/metadata/...`).
+With Jellyfin stopped, rewrite the `/config/` prefix to `/var/lib/jellyfin/` in
+`BaseItemImageInfos.Path`, `BaseItems.Path` and inside `BaseItems.Data`, or the first library
+scan drops the libraries from the home screen.
 
 Then point the apps at each other via localhost (cluster DNS names like `prowlarr.media`
 and `qbittorrent:80` are gone): qBittorrent `127.0.0.1:8090`, FlareSolverr
