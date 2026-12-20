@@ -8,6 +8,9 @@ went to Kubernetes itself (three API servers, Cilium, Longhorn) to run things th
 needed more than one node. I wanted to keep the part I liked, a git repo that describes the
 whole machine, and drop the rest.
 
+The name is a pun on my surname. Solgård is Norwegian for roughly "sun farm", and
+Amaterasu is the sun goddess in Shinto, so the machine that runs the house got her name.
+
 ## What runs on it
 
 | Area | Services |
