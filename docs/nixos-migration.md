@@ -186,33 +186,53 @@ keep the VM's `db.mongo.uri`/`statdb.mongo.uri` lines (k8s host and password). T
 the `unifi` rewrite in AdGuard to .10 moves them; the controller then pins them to the IP.
 Devices re-inform to the new IP; if not, `set-inform http://192.168.1.10:8080/inform` via SSH on each.
 
-## 4. Cutover: hardware + network (one window)
+## 4. Cutover: hardware + network (one window, ~45 min)
 
-a59 and pau go down together, which ends k8s, so DNS and the tunnel move in the same window.
-Expect ~15–30 min without DNS (set a phone/laptop to 1.1.1.1 for the window) and external access.
+a59 and pau go down together, which ends k8s. Clients get DNS from `.66` then `.58`; the Pi
+keeps answering while `.66` moves, so the LAN mostly keeps DNS. Down for the window: Home
+Assistant (and Zigbee), external access through the tunnel, Jellyfin transcoding.
 
-Pull the last state while k8s still runs:
+Facts this relies on: GPU is an RTX 2080 at `0000:01:00` on talos-a59-40s (Turing, fine on the
+nixpkgs 620 driver). Zigbee is the Sonoff Dongle Plus V2 on talos-pau-j3o; ZHA's config entry
+opens `/dev/ttyACM0`, which `home-assistant.nix` maps the stick to. HA has no `http:` block yet.
+
+Before the window (done 2026-12-20): cutover system pre-built on the VM, so nothing compiles
+during the window.
+
+**A. Pull the last state (Claude, ~10 min). From here HA, `.66` and the tunnel are down.**
 ```bash
-kubectl --context $C scale deploy home-assistant adguard-deployment adguardhome-sync cloudflared --replicas=0
-scripts/pvc-pull.sh default home-assistant-config-root /var/lib/home-assistant
-scripts/pvc-pull.sh default adguard-pvc /var/lib/AdGuardHome
-kubectl --context $C delete svc adguard-service   # releases .66 from Cilium L2
+kubectl --context $C -n default scale deploy home-assistant adguard-deployment adguardhome-sync cloudflared --replicas=0
+scripts/pvc-pull.sh default home-assistant-config-root /var/lib/home-assistant/   # wipe dest first
+scripts/pvc-pull.sh default adguard-pvc /var/lib/AdGuardHome/                     # wipe dest first
+kubectl --context $C -n default delete svc adguard-service   # releases .66 from Cilium L2
 ```
-Edit `/var/lib/home-assistant/configuration.yaml`: `http.trusted_proxies: [127.0.0.1]`.
+- HA `configuration.yaml`: add `http: {use_x_forwarded_for: true, trusted_proxies: [127.0.0.1, ::1]}`.
+- AdGuard `AdGuardHome.yaml`: replace the per-host rewrites with `*.solgard.solutions` and
+  `unifi` → `192.168.1.10` (drops dead n8n/longhorn/openclaw/ollama/flaresolverr entries).
+- Set `homelab.cutover.{dns,tunnel,hardware} = true`, commit, rsync, `nixos-rebuild boot`
+  (applies at the next boot, so `.66` isn't claimed early). User pushes so comin agrees.
 
-Then:
-1. Shut down talos-a59-40s and talos-pau-j3o in Proxmox.
-2. homelab VM: Hardware → Add the GPU PCI device and the Sonoff USB device; set RAM to 16 GB.
-   (y8c is already down; nothing in k8s is left running after this.)
-3. Set `homelab.cutover.{hardware,dns,tunnel} = true`, commit, push.
-4. Reboot homelab (nvidia module + RAM), then `ssh $H nixos-rebuild switch --flake github:...`
-   if comin hasn't picked up the commit yet.
-5. Point LAN DNS for `*.solgard.solutions` at 192.168.1.10 (AdGuard rewrite, which presumably
-   pointed at the Cilium ingress IP before).
+**B. Proxmox (user, ~10 min).**
+1. Shut down talos-a59-40s and talos-pau-j3o. On all three Talos VMs: Options → Start at boot = No
+   (two VMs can't hold the GPU, and a59 grabbing it at host boot would block homelab).
+2. Shut down homelab. Hardware:
+   - Add → PCI Device → `0000:01:00` (RTX 2080), All Functions on, PCI-Express on if the
+     machine type is q35. Copy the settings from a59's PCI entry if unsure.
+   - Add → USB Device → Use USB Vendor/Device ID → the Sonoff dongle.
+   - Memory 16384 MiB, Ballooning off (passthrough pins all guest RAM anyway).
+3. Start homelab.
 
-Check: `dig @192.168.1.66 example.com`, `ssh $H nvidia-smi`, Jellyfin hardware acceleration back
-to NVENC and a transcode works, HA Zigbee (ZHA) devices online, external hits on
-blog/home/immich from mobile data.
+**C. Verify (Claude, ~15 min).**
+- `ip a` has `.66`; `dig @192.168.1.66 example.com`, `dig @192.168.1.66 home.solgard.solutions` → .10.
+- Pi picks up the wildcard from the VM's adguardhome-sync within 5 min.
+- `nvidia-smi`; Jellyfin `encoding.xml` back to `<HardwareAccelerationType>nvenc`, restart, test a transcode.
+- `/dev/serial/by-id/*Sonoff*` exists, HA starts, ZHA devices online, `home.solgard.solutions` 200.
+- cloudflared up; blog/home/immich from mobile data.
+- `free -g`; no failed units.
+
+**Rollback** (if GPU/USB or `.66` misbehave): shut down homelab, remove the PCI/USB devices,
+start a59 + pau; k8s scales back up (`kubectl scale ... --replicas=1`, recreate `adguard-service`
+via `kubectl apply -k adguard/`), set the flags back to false.
 
 ## 5. Decommission
 

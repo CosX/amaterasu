@@ -13,7 +13,8 @@ in
       "/run/dbus:/run/dbus:ro" # bluetooth (plejd)
     ];
     extraOptions = [ "--network=host" "--privileged" ]
-      ++ lib.optional config.homelab.cutover.hardware "--device=${zigbee}";
+      # ZHA's config entry (copied from k8s) opens /dev/ttyACM0 inside the container.
+      ++ lib.optional config.homelab.cutover.hardware "--device=${zigbee}:/dev/ttyACM0";
   };
   systemd.tmpfiles.rules = [ "d /var/lib/home-assistant 0750 root root -" ];
   hardware.bluetooth.enable = true;
