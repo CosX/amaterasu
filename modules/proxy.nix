@@ -26,7 +26,7 @@ in
 
     security.acme = {
       acceptTerms = true;
-      defaults.email = "karl.f91@gmail.com";
+      defaults.email = "karl@solgard.solutions";
       certs.${domain} = {
         domain = "*.${domain}";
         extraDomainNames = [ domain ];

@@ -4,7 +4,7 @@
   services.pgadmin = {
     enable = true;
     port = 5050;
-    initialEmail = "karl.f91@gmail.com";
+    initialEmail = "karl@solgard.solutions";
     initialPasswordFile = config.sops.secrets.pgadmin-password.path;
     settings.DEFAULT_SERVER = "127.0.0.1";
   };
