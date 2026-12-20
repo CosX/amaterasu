@@ -94,6 +94,12 @@ already running after install. Grafana admin password: `sops -d --extract '["gra
 
 ## 3. Stateful, one at a time
 
+Each move breaks the app's hostname until DNS follows: k8s AdGuard rewrites every host to
+its own Cilium ingress IP. After moving an app, change its rewrite in k8s AdGuard (the sync
+origin, which pushes to the Pi) to `192.168.1.10`, and for tunnelled hosts point the
+`cloudflared` ConfigMap rule at `https://192.168.1.10:443` (keep `originServerName`) and
+restart cloudflared. Flux is suspended, so these live edits stick.
+
 Pattern: scale k8s workload to 0 → stop NixOS unit → `scripts/pvc-pull.sh` → start unit → check.
 
 ```bash
