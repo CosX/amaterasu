@@ -37,7 +37,7 @@
   sops.secrets.gluetun-env = { };
   virtualisation.oci-containers.containers = {
     gluetun = {
-      image = "qmcgaw/gluetun:v3.41.3";
+      image = "docker.io/qmcgaw/gluetun:v3.41.3";
       environment = {
         VPN_SERVICE_PROVIDER = "protonvpn";
         SERVER_COUNTRIES = "Germany";
@@ -58,7 +58,7 @@
       devices = [ "/dev/net/tun:/dev/net/tun" ];
     };
     qbittorrent = {
-      image = "linuxserver/qbittorrent:latest";
+      image = "docker.io/linuxserver/qbittorrent:latest";
       dependsOn = [ "gluetun" ];
       environment = {
         PUID = "1057";

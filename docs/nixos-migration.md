@@ -133,7 +133,9 @@ Others:
 | `default/adguard-pvc` | `/var/lib/AdGuardHome` (step 4) | adguardhome |
 | `default/home-assistant-config-root` | `/var/lib/home-assistant` (step 4) | podman-home-assistant |
 
-Syncthing data is already on the NAS; same device ID comes with the config copy.
+Syncthing: only the config matters (device ID and keys). On k8s the folders (`Sync`, `Obsidian`)
+lived on the container's own disk and re-synced from peers after each restart; the 400 Gi data
+PVC is empty. After the copy, set each folder's path to `/srv/nas/syncthing/<name>` in the UI.
 
 ### Databases
 

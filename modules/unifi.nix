@@ -4,7 +4,7 @@ let
   # nixpkgs only ships MongoDB 7 as a source build (unfree, not in the binary
   # cache), which needs far more RAM than this VM has, so both run as containers.
   unifiImage = "lscr.io/linuxserver/unifi-network-application:10.6.109";
-  mongoImage = "mongo:7.0.50";
+  mongoImage = "docker.io/library/mongo:7.0.50";
 
   # Runs once, on an empty /var/lib/unifi-mongo. Same user and roles as on k8s;
   # the password comes from the sops env file instead of being hardcoded.
