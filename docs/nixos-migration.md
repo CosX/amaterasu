@@ -152,16 +152,23 @@ StatefulSet to 0 first: two instances with one device ID fight over connections.
 
 n8n is not migrated (dropped along with Authelia).
 
-Immich (k8s is v3.4.2, nixpkgs has 3.4.3; forward migrations run on start; `modules/immich.nix`
+Immich (k8s is v3.4.2 on PG 16, nixpkgs has 3.4.3 on PG 17 with vchord 1.1; forward migrations run on start; `modules/immich.nix`
 asserts nixpkgs never drops below the k8s version. Don't bump the k8s image before this step):
 ```bash
 kubectl --context $C -n immich scale deploy immich-server immich-machine-learning --replicas=0
 ssh $H systemctl stop immich-server immich-machine-learning
 kubectl --context $C -n immich exec immich-postgres-1 -c postgres -- pg_dump -U postgres -Fc immich \
-  | ssh $H 'sudo -u postgres pg_restore -d immich --clean --if-exists --no-owner --role=immich'
-ssh $H 'chown -R immich:immich /srv/nas/immich'      # NAS must allow root chown (no root_squash)
+  | ssh $H 'cat > /root/immich-k8s.dump'
+# Fresh DB from the NixOS module (owner, extensions at nixpkgs versions), then restore
+# everything except the extensions themselves, as the immich role.
+ssh $H 'pg_restore -l /root/immich-k8s.dump | grep -vE " EXTENSION | COMMENT - EXTENSION " \
+          | install -o postgres -m 600 /dev/stdin /run/immich.list
+        sudo -u postgres dropdb immich && systemctl restart postgresql-setup
+        sudo -u postgres pg_restore -d immich --no-owner --role=immich --single-transaction \
+          --exit-on-error -L /run/immich.list < /root/immich-k8s.dump'
+ssh $H 'systemd-run --unit=immich-chown chown -R immich:immich /srv/nas/immich'  # NAS has no root_squash
 ssh $H systemctl start immich-server immich-machine-learning
-ssh $H journalctl -u immich-server | grep -i 'media location'   # confirms /data -> /srv/nas/immich path rewrite
+ssh $H journalctl -u immich-server | grep -i 'media location'   # /data -> /srv/nas/immich path rewrite
 ```
 
 UniFi: download a fresh backup (Settings → System → Backups) or use `unifi/unifi-backup/autobackup`,
