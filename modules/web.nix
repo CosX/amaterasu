@@ -12,7 +12,7 @@ in
 
   virtualisation.oci-containers.containers = {
     blog = {
-      image = "ghcr.io/cosx/blog:39@sha256:a95d73dc6b68ff77925b37d4e1ef099701577151b3c86de4a024995247b19253";
+      image = "ghcr.io/cosx/blog:40@sha256:6e64038c2215f73bdd3aa76552cf5d973512d7decd0d09929dc3f76fd912ccb8";
       login = ghcrLogin;
       ports = [ "127.0.0.1:8101:80" ];
     };
