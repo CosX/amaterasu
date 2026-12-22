@@ -15,8 +15,6 @@ in
       default = "http_status:404";
       ingress = {
         "blog.solgard.solutions" = viaCaddy "blog.solgard.solutions";
-        "home.solgard.solutions" = viaCaddy "home.solgard.solutions";
-        "immich.solgard.solutions" = viaCaddy "immich.solgard.solutions";
       };
     };
   };

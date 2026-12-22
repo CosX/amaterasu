@@ -30,8 +30,8 @@ because nixpkgs only has MongoDB 7 as a source build, and compiling it ran this 
 memory.
 
 Caddy serves `*.solgard.solutions` with one wildcard certificate from Let's Encrypt
-(DNS-01 through Cloudflare). Outside traffic comes in through a Cloudflare tunnel, so the
-router has no port forwards. Media, the photo library and Syncthing folders stay on the NAS
+(DNS-01 through Cloudflare). Only the blog is public, through a Cloudflare tunnel, so the
+router has no port forwards. Away from home I reach the rest over Tailscale. Media, the photo library and Syncthing folders stay on the NAS
 and are mounted over NFS. The VM disk only holds service state under `/var/lib`.
 
 ## Layout
