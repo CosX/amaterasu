@@ -19,6 +19,7 @@
     ../../modules/unifi.nix
     ../../modules/syncthing.nix
     ../../modules/pgadmin.nix
+    ../../modules/tailscale.nix
   ];
 
   options.homelab.cutover = {
