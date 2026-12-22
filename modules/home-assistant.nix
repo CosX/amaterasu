@@ -2,6 +2,13 @@
 let
   zigbee = "/dev/serial/by-id/usb-ITEAD_SONOFF_Zigbee_3.0_USB_Dongle_Plus_V2_20231101083603-if00";
   cards = pkgs.home-assistant-custom-lovelace-modules;
+  clockWeatherCard = cards.clock-weather-card.overrideAttrs {
+    installPhase = ''
+      runHook preInstall
+      cp -r dist $out
+      runHook postInstall
+    '';
+  };
 in
 {
   virtualisation.oci-containers.containers.home-assistant = {
@@ -11,7 +18,7 @@ in
       "/var/lib/home-assistant:/config"
       "/run/dbus:/run/dbus:ro"
       "${cards.bubble-card}:/config/www/community/Bubble-Card:ro"
-      "${cards.clock-weather-card}:/config/www/community/clock-weather-card:ro"
+      "${clockWeatherCard}:/config/www/community/clock-weather-card:ro"
     ];
     extraOptions = [ "--network=host" "--privileged" ]
       ++ lib.optional config.homelab.cutover.hardware "--device=${zigbee}:/dev/ttyACM0";
