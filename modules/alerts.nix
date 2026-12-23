@@ -83,6 +83,9 @@ in
     ];
   };
 
+  networking.hosts."192.168.1.10" = map (sub: "${sub}.solgard.solutions")
+    (lib.remove "blog" (lib.attrNames config.homelab.vhosts));
+
   systemd.tmpfiles.rules = [ "d ${textfileDir} 0755 root root -" ];
 
   systemd.services.restic-backups-nas.serviceConfig.ExecStartPost = lib.getExe (pkgs.writeShellApplication {
