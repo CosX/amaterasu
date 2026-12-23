@@ -25,6 +25,7 @@ in
 
     paths = [
       "/srv/nas/immich"
+      "/srv/nas/smb"
       "/srv/nas/syncthing"
       "/var/backup/postgresql"
       staging
@@ -87,6 +88,7 @@ in
     unitConfig.RequiresMountsFor = [
       "/srv/backup/restic"
       "/srv/nas/immich"
+      "/srv/nas/smb"
       "/srv/nas/syncthing"
     ];
     serviceConfig.Nice = 10;

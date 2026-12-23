@@ -20,6 +20,12 @@ in
     "/srv/nas/immich" = nfs "pvc-0642db7c-f423-40aa-9784-5458f319a60f";
     "/srv/nas/syncthing" = nfs "pvc-d2d9b673-4b69-4b0b-9a7a-dca493078216";
 
+    "/srv/nas/smb" = {
+      device = "${nas}:/tank/smb";
+      fsType = "nfs";
+      options = nfsOpts ++ [ "ro" ];
+    };
+
     "/srv/backup/restic" = {
       device = "${nas}:/rpi-backup/restic";
       fsType = "nfs";
