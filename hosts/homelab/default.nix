@@ -14,6 +14,7 @@
     ../../modules/web.nix
     ../../modules/homepage.nix
     ../../modules/monitoring.nix
+    ../../modules/alerts.nix
     ../../modules/media.nix
     ../../modules/immich.nix
     ../../modules/home-assistant.nix

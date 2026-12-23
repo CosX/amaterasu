@@ -20,7 +20,7 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 | Home | Home Assistant (container, Zigbee stick passed through), UniFi Network with MongoDB 7 |
 | DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |
 | Files | Syncthing, ConvertX |
-| Monitoring | Prometheus with node and blackbox exporters, Grafana |
+| Monitoring | Prometheus with node and blackbox exporters, Grafana, Alertmanager sending to ntfy |
 | Web | My blog, a Homepage dashboard, a proxy to the Proxmox UI |
 | Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
 | Backups | restic every night, a Proxmox backup of the VM every week ([details](docs/backups.md)) |

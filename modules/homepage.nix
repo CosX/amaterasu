@@ -56,6 +56,7 @@ in
       {
         Monitoring = [
           (link "Grafana" "grafana" "grafana" "Dashboards & metrics")
+          (link "ntfy" "ntfy" "ntfy" "Alerts")
         ];
       }
       {

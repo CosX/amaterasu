@@ -30,6 +30,11 @@ systemctl start restic-backups-nas
 journalctl -u restic-backups-nas
 ```
 
+## Alerts
+
+`modules/alerts.nix` sends an alert to the `homelab` topic on `ntfy.solgard.solutions` when a
+run fails or when there has been no successful run in 36 hours. The Proxmox job is not covered.
+
 ## Restore
 
 Restore to an empty directory first, then copy into place:
