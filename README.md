@@ -20,7 +20,7 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 | Home | Home Assistant (container, Zigbee stick passed through), UniFi Network with MongoDB 7 |
 | DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |
 | Files | Syncthing, ConvertX |
-| Monitoring | Prometheus with node and blackbox exporters, Grafana, Alertmanager sending to ntfy |
+| Monitoring | Prometheus with node and blackbox exporters, Grafana, Alertmanager sending to ntfy. Uptime Kuma on the Raspberry Pi watches this machine from outside |
 | Web | My blog, a Homepage dashboard, a proxy to the Proxmox UI |
 | Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
 | Backups | restic every night, a Proxmox backup of the VM every week ([details](docs/backups.md)) |
@@ -47,6 +47,7 @@ hosts/homelab/
 modules/                one file per service
 secrets/homelab.yaml    sops-nix secrets, encrypted with age
 secrets/restic.yaml     restic repository password, encrypted the same way
+scripts/pi/             Uptime Kuma for the Raspberry Pi, installed with setup.sh
 scripts/pvc-pull.sh     copies a Kubernetes PVC onto this host during the migration
 docs/nixos-migration.md the migration runbook
 docs/backups.md         what is backed up and how to restore it
@@ -75,6 +76,15 @@ nixos-rebuild switch --flake .#homelab --target-host root@192.168.1.10
 
 The first install used [nixos-anywhere](https://github.com/nix-community/nixos-anywhere)
 against the NixOS ISO. The steps are in [the runbook](docs/nixos-migration.md).
+
+## Uptime Kuma on the Pi
+
+The Pi (192.168.1.58) is not managed by Nix. Copy `scripts/pi` there and run
+`sudo bash setup.sh`. It installs Podman, starts Uptime Kuma on port 3001 and adds the monitors.
+Alerts go to a random topic on the public ntfy.sh, because the ntfy on this machine is down
+whenever the machine is. The login and the topic are in `~/uptime-kuma.txt` on the Pi.
+
+The monitors are only added on the first run. After that, change them in the web UI.
 
 ## Secrets
 
