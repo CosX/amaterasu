@@ -61,8 +61,8 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/unifi 0750 root root -"
-    "d /var/lib/unifi-mongo 0750 root root -"
+    "d /var/lib/unifi 0750 1000 1000 -"
+    "d /var/lib/unifi-mongo 0750 999 root -"
   ];
 
   homelab.vhosts.unifi = {
