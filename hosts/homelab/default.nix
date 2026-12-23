@@ -7,6 +7,7 @@
     ../../modules/proxy.nix
     ../../modules/storage.nix
     ../../modules/postgres.nix
+    ../../modules/backup.nix
     ../../modules/gpu.nix
     ../../modules/adguard.nix
     ../../modules/cloudflared.nix

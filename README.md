@@ -23,6 +23,7 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 | Monitoring | Prometheus with node and blackbox exporters, Grafana |
 | Web | My blog, a Homepage dashboard, a proxy to the Proxmox UI |
 | Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
+| Backups | restic every night, a Proxmox backup of the VM every week ([details](docs/backups.md)) |
 
 Most of these are plain NixOS modules. Home Assistant, UniFi, qBittorrent, Gluetun,
 FlareSolverr, adguardhome-sync and my blog run as Podman containers. UniFi is a container
@@ -45,8 +46,10 @@ hosts/homelab/
   network.nix           static IP, firewall
 modules/                one file per service
 secrets/homelab.yaml    sops-nix secrets, encrypted with age
+secrets/restic.yaml     restic repository password, encrypted the same way
 scripts/pvc-pull.sh     copies a Kubernetes PVC onto this host during the migration
 docs/nixos-migration.md the migration runbook
+docs/backups.md         what is backed up and how to restore it
 ```
 
 To put a service behind Caddy, set one option in its module:
