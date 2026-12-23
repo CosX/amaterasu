@@ -10,7 +10,7 @@ let
   bind = path: {
     device = path;
     fsType = "none";
-    options = [ "bind" "x-systemd.requires-mounts-for=${path}" ];
+    options = [ "bind" "_netdev" "x-systemd.requires-mounts-for=${path}" ];
   };
 in
 {
