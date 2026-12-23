@@ -6,7 +6,7 @@ let
     passwordFile = config.sops.secrets.ghcr-password.path;
   };
 
-  blogImage = "ghcr.io/cosx/blog:41@sha256:63b82c0f878cb1a4fb56734af5e31da7f9d039e12259a8c3d72763f4c561cd06";
+  blogImage = "ghcr.io/cosx/blog:44@sha256:6df761716f54fcf24b80c65c04c753efc21a1f2ac3798e46f9fff54a9eddf905";
   blogDigest = lib.last (lib.splitString "@" blogImage);
   blogReplicas = [
     { name = "blog"; port = 8101; }
