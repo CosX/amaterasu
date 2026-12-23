@@ -1,12 +1,14 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, nixpkgs-immich, ... }:
 {
   assertions = [{
-    assertion = lib.versionAtLeast config.services.immich.package.version "3.4.2";
-    message = "immich ${config.services.immich.package.version} is older than the k8s DB schema (v3.4.2); update nixpkgs";
+    assertion = lib.versionAtLeast config.services.immich.package.version "4.0.1";
+    message = "immich ${config.services.immich.package.version} is older than the live DB schema (v4.0.1); Immich can't be downgraded";
   }];
 
   services.immich = {
     enable = true;
+    # Drop this line and the nixpkgs-immich input once nixos-unstable has 4.0.1 or newer.
+    package = nixpkgs-immich.legacyPackages.${pkgs.stdenv.hostPlatform.system}.immich;
     host = "127.0.0.1";
     port = 2283;
     mediaLocation = "/srv/nas/immich";
