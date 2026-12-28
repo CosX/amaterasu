@@ -8,6 +8,7 @@ let
     "/var/lib/jellyfin/data/jellyfin.db"
     "/var/lib/sonarr/sonarr.db"
     "/var/lib/radarr/radarr.db"
+    "/var/lib/bazarr/db/bazarr.db"
     "/var/lib/private/prowlarr/prowlarr.db"
     "/var/lib/private/seerr/db/db.sqlite3"
     "/var/lib/private/pgadmin/pgadmin4.db"
@@ -29,6 +30,7 @@ in
       "/srv/nas/syncthing"
       "/var/backup/postgresql"
       staging
+      "/var/lib/bazarr"
       "/var/lib/convertx"
       "/var/lib/grafana"
       "/var/lib/home-assistant"

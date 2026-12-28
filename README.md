@@ -15,7 +15,7 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 
 | Area | Services |
 |---|---|
-| Media | Jellyfin (NVENC on a passed-through NVIDIA card), Sonarr, Radarr, Prowlarr, Seerr, qBittorrent behind Gluetun, FlareSolverr |
+| Media | Jellyfin (NVENC on a passed-through NVIDIA card), Sonarr, Radarr, Bazarr, Prowlarr, Seerr, qBittorrent behind Gluetun, FlareSolverr |
 | Photos | Immich and its machine-learning service |
 | Home | Home Assistant (container, Zigbee stick passed through), UniFi Network with MongoDB 7 |
 | DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |

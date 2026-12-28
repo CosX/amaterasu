@@ -25,6 +25,11 @@
     group = "media";
     dataDir = "/var/lib/radarr";
   };
+  services.bazarr = {
+    enable = true;
+    user = "media";
+    group = "media";
+  };
   services.prowlarr.enable = true;
   services.seerr.enable = true;
 
@@ -98,6 +103,7 @@
     jellyseerr.upstream = "http://127.0.0.1:${toString config.services.seerr.port}";
     sonarr.upstream = "http://127.0.0.1:8989";
     radarr.upstream = "http://127.0.0.1:7878";
+    bazarr.upstream = "http://127.0.0.1:${toString config.services.bazarr.listenPort}";
     prowlarr.upstream = "http://127.0.0.1:9696";
     qbittorrent.upstream = "http://127.0.0.1:8090";
   };

@@ -116,6 +116,7 @@ let
     "jellyfin"
     "sonarr"
     "radarr"
+    "bazarr"
     "prowlarr"
     "seerr"
     "immich-.*"

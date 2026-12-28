@@ -42,6 +42,7 @@ in
         "Media Management" = [
           (link "Radarr" "radarr" "radarr" "Movie management")
           (link "Sonarr" "sonarr" "sonarr" "TV show management")
+          (link "Bazarr" "bazarr" "bazarr" "Subtitle management")
           (link "Prowlarr" "prowlarr" "prowlarr" "Indexer management")
           (link "qBittorrent" "qbittorrent" "qbittorrent" "Torrent client")
         ];
