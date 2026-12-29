@@ -19,13 +19,14 @@ Amaterasu is the sun goddess in Shinto, so the machine that runs the house got h
 | Photos | Immich and its machine-learning service |
 | Home | Home Assistant (container, Zigbee stick passed through), UniFi Network with MongoDB 7 |
 | DNS | AdGuard Home, which copies its config to a second AdGuard on a Raspberry Pi every 5 minutes |
+| Games | RomM, the library for the arcade table ([details](docs/romm.md)) |
 | Files | Syncthing, ConvertX |
 | Monitoring | Prometheus with node and blackbox exporters, Grafana, Alertmanager sending to ntfy. Uptime Kuma on the Raspberry Pi watches this machine from outside |
 | Web | My blog, a Homepage dashboard, a proxy to the Proxmox UI |
-| Databases | PostgreSQL 17 with a nightly dump of the Immich database, pgAdmin |
+| Databases | PostgreSQL 17 with a nightly dump of the Immich and RomM databases, pgAdmin |
 | Backups | restic every night, a Proxmox backup of the VM every week ([details](docs/backups.md)) |
 
-Most of these are plain NixOS modules. Home Assistant, UniFi, qBittorrent, Gluetun,
+Most of these are plain NixOS modules. Home Assistant, UniFi, RomM, qBittorrent, Gluetun,
 FlareSolverr, adguardhome-sync and my blog run as Podman containers. UniFi is a container
 because nixpkgs only has MongoDB 7 as a source build, and compiling it ran this VM out of
 memory.
@@ -47,10 +48,13 @@ hosts/homelab/
 modules/                one file per service
 secrets/homelab.yaml    sops-nix secrets, encrypted with age
 secrets/restic.yaml     restic repository password, encrypted the same way
+secrets/romm.yaml       RomM session key, encrypted the same way
 scripts/pi/             Uptime Kuma for the Raspberry Pi, installed with setup.sh
 scripts/pvc-pull.sh     copies a Kubernetes PVC onto this host during the migration
 docs/nixos-migration.md the migration runbook
 docs/backups.md         what is backed up and how to restore it
+docs/romm.md            the game library, and connecting Batocera to it
+docs/arcade.md          the arcade table: setup, saves backup, Home Assistant
 ```
 
 To put a service behind Caddy, set one option in its module:

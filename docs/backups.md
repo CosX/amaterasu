@@ -5,15 +5,15 @@ from the `tank` pool that holds the live data).
 
 | | Covers | Schedule | Keeps |
 |---|---|---|---|
-| restic (`modules/backup.nix`) | Immich originals, Syncthing, the old SMB folders, service state, database dumps | nightly, 03:00 | 7 daily, 4 weekly, 6 monthly |
+| restic (`modules/backup.nix`) | Immich originals, Syncthing, the old SMB folders, service state, the RomM library, database dumps, saves from the [arcade table](arcade.md) | nightly, 03:00 | 7 daily, 4 weekly, 6 monthly |
 | Proxmox `vzdump`, job `amaterasu-weekly` | the whole VM disk, without NFS data | Sunday 05:30 | 2 |
 
 Not covered: movies and TV, downloads, the old Time Machine and Longhorn backups on
 `tank`, and anything offsite. Both backups are in the same machine as the live data.
 
 SQLite files and the UniFi MongoDB are dumped to `/var/backup/state` before each run. The live
-database files are excluded, because a copy taken while they are in use can be corrupt. Immich's
-database comes from the nightly dump in `/var/backup/postgresql`.
+database files are excluded, because a copy taken while they are in use can be corrupt. The Immich
+and RomM databases come from the nightly dumps in `/var/backup/postgresql`.
 
 ## Keys
 

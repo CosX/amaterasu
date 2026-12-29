@@ -18,6 +18,8 @@
     ../../modules/media.nix
     ../../modules/immich.nix
     ../../modules/home-assistant.nix
+    ../../modules/arcade.nix
+    ../../modules/romm.nix
     ../../modules/unifi.nix
     ../../modules/syncthing.nix
     ../../modules/pgadmin.nix

@@ -36,6 +36,7 @@ in
         Media = [
           (link "Jellyfin" "jellyfin" "jellyfin" "Media server")
           (link "Jellyseerr" "jellyseerr" "jellyseerr" "Media requests")
+          (link "RomM" "romm" "romm" "Game library")
         ];
       }
       {
