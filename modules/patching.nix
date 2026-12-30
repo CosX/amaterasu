@@ -3,7 +3,7 @@
 let
   rebootIfNeeded = pkgs.writeShellApplication {
     name = "reboot-if-needed";
-    runtimeInputs = [ pkgs.coreutils pkgs.curl config.systemd.package ];
+    runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.gnugrep pkgs.gnused config.systemd.package ];
     text = ''
       changed=
       # kernel-modules includes the NVIDIA driver
@@ -17,8 +17,10 @@ let
         exit 0
       fi
 
-      # A system started with "nixos-rebuild test" is not the one that would boot
-      if [ "$(readlink -f /nix/var/nix/profiles/system)" != "$(readlink -f /run/current-system)" ]; then
+      # A system started with "nixos-rebuild test" is not the one that would boot. Ask the boot
+      # loader, because comin does not use the default system profile.
+      entry=$(sed -n 's/^default //p' /boot/loader/loader.conf)
+      if ! grep -qF "init=$(readlink -f /run/current-system)/init " "/boot/loader/entries/$entry"; then
         echo "The running system is not the boot default, not rebooting" >&2
         exit 1
       fi
