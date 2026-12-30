@@ -50,8 +50,14 @@ upsert $api/matchers ntfy-errors \
   --match-severity error \
   --target ntfy --comment "Errors, such as a failed VM backup"
 
+# Mail from here to the outside always bounces. The bounce goes to root, which would send it out
+# again, so turn that route off before making mail to root work.
+pvesh set $api/matchers/default-matcher --disable 1
+[ -e /etc/aliases.db ] || newaliases
+
 # Without a subscription, Proxmox does not report pending updates by default
 pvesh set /cluster/options --notify package-updates=always
 
 pvesh create $api/targets/ntfy/test
-echo "Done. A test message should be in the homelab topic."
+printf 'Subject: Test of mail to root\n\nSent by setup.sh\n' | /usr/sbin/sendmail root
+echo "Done. Two test messages should be in the homelab topic, one of them sent as mail to root."

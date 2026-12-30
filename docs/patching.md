@@ -53,7 +53,8 @@ It sets up:
 
 - Debian security fixes, installed every day by `unattended-upgrades`. It never reboots.
 - Messages to the `homelab` topic on ntfy when packages are waiting, when a VM backup fails, and
-  for mail to root, which is where SMART and ZFS report disk errors.
+  for mail to root, which is where SMART and ZFS report disk errors. This replaces the default
+  email alerts, which always bounced.
 
 ntfy runs on the homelab VM, so nothing arrives while the VM or Proxmox is down. Uptime Kuma on the
 Pi covers that.
