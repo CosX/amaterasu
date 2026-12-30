@@ -15,8 +15,9 @@ These are new versions, not only security fixes. `nixos-unstable` mixes both.
 | ConvertX, adguardhome-sync | hand, ghcr.io reports no push time so there is no 3-day wait |
 | Minor and major versions of any image | hand |
 
-CI proves that the system builds, not that it works. The alerts in `modules/alerts.nix` cover
-failed units and sites that are down.
+CI proves that the system builds, not that it works. Pushes straight to `main` are only
+evaluated, not built. The alerts in `modules/alerts.nix` cover failed units and sites that are
+down.
 
 ## Not covered
 

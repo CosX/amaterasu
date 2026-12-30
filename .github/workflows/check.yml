@@ -22,6 +22,9 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check --no-update-lock-file --print-build-logs
+      # The check above does not evaluate the whole system, so failed assertions get past it.
+      - name: Evaluate the system
+        run: nix eval --raw --no-update-lock-file .#nixosConfigurations.homelab.config.system.build.toplevel.drvPath
 
       # Renovate merges pull requests that pass, and a merge deploys, so build everything first.
       - name: Free disk space
