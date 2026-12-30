@@ -9,6 +9,7 @@
 [![Deployed by comin](https://img.shields.io/badge/deployed%20by-comin-e8432e)](https://github.com/nlewo/comin)
 [![Secrets: sops-nix](https://img.shields.io/badge/secrets-sops--nix-1d2440)](https://github.com/Mic92/sops-nix)
 [![Last deploy](https://img.shields.io/github/last-commit/CosX/amaterasu?label=last%20deploy)](https://github.com/CosX/amaterasu/commits/main)
+[![License: MIT](https://img.shields.io/badge/license-MIT-f6b73c)](LICENSE)
 
 </div>
 
