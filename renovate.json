@@ -1,0 +1,78 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "See docs/patching.md. A merge to main deploys to the host.",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Oslo",
+  "schedule": ["* * * * 5,6"],
+  "automergeSchedule": ["* * * * 5,6"],
+  "platformAutomerge": false,
+  "prHourlyLimit": 0,
+  "semanticCommits": "enabled",
+  "ignorePaths": ["scripts/pi/**"],
+  "nix": { "enabled": true },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * * * 5,6"],
+    "automerge": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images in the NixOS modules",
+      "managerFilePatterns": ["/^modules/.+\\.nix$/"],
+      "matchStrings": [
+        "\"(?<depName>(?:docker\\.io|ghcr\\.io|lscr\\.io)/[^\":@]+):(?<currentValue>[^\"@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Docker Hub reports when an image was pushed, so these can wait 3 days and merge themselves",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/**"],
+      "matchUpdateTypes": ["patch", "digest"],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "These hold data and may not roll back. Merge by hand",
+      "matchPackageNames": ["docker.io/library/mongo", "docker.io/rommapp/romm"],
+      "automerge": false
+    },
+    {
+      "description": "ghcr.io and lscr.io report no push time, so there is no 3-day wait. Merge by hand",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**", "lscr.io/**"],
+      "minimumReleaseAge": null,
+      "automerge": false
+    },
+    {
+      "description": "UniFi is set up for MongoDB 7",
+      "matchPackageNames": ["docker.io/library/mongo"],
+      "allowedVersions": "<8"
+    },
+    {
+      "description": "linuxserver has old tags such as 14.3.9 and 20.04.1 that are not newer versions",
+      "matchPackageNames": ["docker.io/linuxserver/qbittorrent"],
+      "allowedVersions": "<14"
+    },
+    {
+      "description": "The blog's own workflow pins its image",
+      "matchPackageNames": ["ghcr.io/cosx/**"],
+      "enabled": false
+    },
+    {
+      "description": "Pinned by hand for Immich, see modules/immich.nix",
+      "matchManagers": ["nix"],
+      "matchDepNames": ["nixpkgs-immich"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    }
+  ]
+}

@@ -8,13 +8,27 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   flake-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check --no-update-lock-file --print-build-logs
+
+      # Renovate merges pull requests that pass, and a merge deploys, so build everything first.
+      - name: Free disk space
+        if: github.event_name == 'pull_request'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          df -h /
+      - name: Build the system
+        if: github.event_name == 'pull_request'
+        run: nix build --no-link --no-update-lock-file --print-build-logs .#nixosConfigurations.homelab.config.system.build.toplevel

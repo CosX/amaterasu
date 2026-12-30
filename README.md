@@ -62,10 +62,12 @@ modules/                one file per service
 secrets/homelab.yaml    sops-nix secrets, encrypted with age
 secrets/restic.yaml     restic repository password, encrypted the same way
 secrets/romm.yaml       RomM session key, encrypted the same way
+renovate.json           update rules for flake inputs, images and actions
 scripts/pi/             Uptime Kuma for the Raspberry Pi, installed with setup.sh
 scripts/pvc-pull.sh     copies a Kubernetes PVC onto this host during the migration
 docs/nixos-migration.md the migration runbook
 docs/backups.md         what is backed up and how to restore it
+docs/patching.md        automatic updates and reboots
 docs/romm.md            the game library, and connecting Batocera to it
 docs/arcade.md          the arcade table: setup, saves backup, Home Assistant
 ```

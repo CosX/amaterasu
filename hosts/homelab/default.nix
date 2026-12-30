@@ -24,6 +24,7 @@
     ../../modules/syncthing.nix
     ../../modules/pgadmin.nix
     ../../modules/tailscale.nix
+    ../../modules/patching.nix
   ];
 
   options.homelab.cutover = {
