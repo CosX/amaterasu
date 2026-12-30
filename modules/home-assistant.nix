@@ -12,7 +12,7 @@ let
 in
 {
   virtualisation.oci-containers.containers.home-assistant = {
-    image = "ghcr.io/home-assistant/home-assistant:stable";
+    image = "ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae";
     environment.TZ = "Europe/Oslo";
     volumes = [
       "/var/lib/home-assistant:/config"

@@ -25,7 +25,7 @@ in
       ports = [ "127.0.0.1:${toString port}:80" ];
     }) blogReplicas) // {
     convertx = {
-      image = "ghcr.io/c4illin/convertx:latest";
+      image = "ghcr.io/c4illin/convertx:v0.20.0@sha256:6259e0c1e063120b1ddbc6937372a83be58182b2c9dc82264f58e100907b3e51";
       ports = [ "127.0.0.1:8103:3000" ];
       environment.ACCOUNT_REGISTRATION = "false";
       environmentFiles = [ config.sops.secrets.convertx-env.path ];

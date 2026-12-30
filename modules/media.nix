@@ -36,7 +36,7 @@
   sops.secrets.gluetun-env = { };
   virtualisation.oci-containers.containers = {
     gluetun = {
-      image = "docker.io/qmcgaw/gluetun:v3.41.3";
+      image = "docker.io/qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027";
       environment = {
         VPN_SERVICE_PROVIDER = "protonvpn";
         SERVER_COUNTRIES = "Germany";
@@ -56,7 +56,7 @@
       devices = [ "/dev/net/tun:/dev/net/tun" ];
     };
     qbittorrent = {
-      image = "docker.io/linuxserver/qbittorrent:latest";
+      image = "docker.io/linuxserver/qbittorrent:5.3.1@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc";
       dependsOn = [ "gluetun" ];
       environment = {
         PUID = "1057";
@@ -72,7 +72,7 @@
       extraOptions = [ "--network=container:gluetun" ];
     };
     flaresolverr = {
-      image = "ghcr.io/flaresolverr/flaresolverr:latest";
+      image = "docker.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767";
       dependsOn = [ "gluetun" ];
       environment = {
         LOG_LEVEL = "info";
