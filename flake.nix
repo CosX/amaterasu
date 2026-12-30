@@ -27,6 +27,8 @@
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
         comin.nixosModules.comin
+        # From 0.15 on, the comin module takes its package from this overlay
+        { nixpkgs.overlays = [ comin.overlays.default ]; }
         ./hosts/homelab
       ];
     };
