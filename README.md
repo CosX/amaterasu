@@ -113,19 +113,15 @@ install. The key is not in this repo, and the file is only safe to publish becau
 SOPS_AGE_KEY_FILE=path/to/age.key sops secrets/homelab.yaml
 ```
 
-## Migration status
+## Migration from Kubernetes
 
-The move off Kubernetes happens one service at a time, with both systems running side by
-side. Three flags in `hosts/homelab/default.nix` decide when this host takes over things
-only one of them can have:
+The move off the Talos cluster finished on 20 December 2026. The services now run on this host, and
+the cluster is shut down. [The runbook](docs/nixos-migration.md) records how each service and its
+data moved, and lists the cleanup steps for the old cluster.
 
-- `homelab.cutover.dns`: the AdGuard IP, 192.168.1.66
-- `homelab.cutover.tunnel`: the Cloudflare tunnel connector
-- `homelab.cutover.hardware`: the GPU and the Zigbee stick
+The three `homelab.cutover.*` flags in `hosts/homelab/default.nix` date from when both systems ran
+side by side. They are all on and should stay on: turning one off makes this host give up the
+AdGuard IP (`dns`), the Cloudflare tunnel (`tunnel`) or the GPU and Zigbee stick (`hardware`).
 
-While a flag is off, the cluster keeps that resource. The order of steps and the per-service
-data copies are in the runbook.
-
-One trap: the Immich database dump from the cluster only restores into the same Immich
-version or newer. `modules/immich.nix` checks this at eval time, so don't remove the
-assertion until the migration is done.
+Immich can't be downgraded once its database has been migrated. `modules/immich.nix` checks the
+version at eval time, so keep that assertion and raise it after each major upgrade.
