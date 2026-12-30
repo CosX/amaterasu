@@ -103,7 +103,7 @@
     jellyseerr.upstream = "http://127.0.0.1:${toString config.services.seerr.port}";
     sonarr.upstream = "http://127.0.0.1:8989";
     radarr.upstream = "http://127.0.0.1:7878";
-    bazarr.upstream = "http://127.0.0.1:${toString config.services.bazarr.listenPort}";
+    bazarr.upstream = "http://127.0.0.1:${toString config.services.bazarr.settings.general.port}";
     prowlarr.upstream = "http://127.0.0.1:9696";
     qbittorrent.upstream = "http://127.0.0.1:8090";
   };
