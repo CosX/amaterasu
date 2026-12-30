@@ -24,7 +24,7 @@ down.
 - Immich: pinned to one nixpkgs commit until `nixos-unstable` has 4.0.1. It gets no fixes until
   the pin in `flake.nix` is moved or removed.
 - The blog image: pinned by the blog's own workflow.
-- The Raspberry Pi (its OS, Uptime Kuma and AdGuard), the arcade table and Proxmox.
+- The Raspberry Pi (its OS, Uptime Kuma and AdGuard) and the arcade table.
 
 ## Reboots
 
@@ -38,6 +38,38 @@ After an NVIDIA driver update, hardware transcoding may fail until that reboot. 
 ```bash
 systemctl start reboot-if-needed
 ```
+
+## Proxmox
+
+The Proxmox host is Debian and not managed by Nix. Copy the script there and run it. It is safe to
+run again:
+
+```bash
+scp -r scripts/proxmox root@192.168.1.2:
+ssh root@192.168.1.2 bash proxmox/setup.sh
+```
+
+It sets up:
+
+- Debian security fixes, installed every day by `unattended-upgrades`. It never reboots.
+- Messages to the `homelab` topic on ntfy when packages are waiting, when a VM backup fails, and
+  for mail to root, which is where SMART and ZFS report disk errors.
+
+ntfy runs on the homelab VM, so nothing arrives while the VM or Proxmox is down. Uptime Kuma on the
+Pi covers that.
+
+Proxmox packages, the kernel, QEMU and ZFS are upgraded by hand, about once a month. They come from
+the no-subscription repository, which is tested less, and a bad kernel takes down the VM, the NAS
+and the backups together. Use `full-upgrade`, because a plain `upgrade` can leave Proxmox half
+updated:
+
+```bash
+apt update && apt full-upgrade
+```
+
+Then reboot if there is a new kernel or QEMU. Everything in the house is down until the VM is back.
+If the new kernel does not work, choose the old one in the boot menu, then keep it with
+`proxmox-boot-tool kernel pin <version>`.
 
 ## Undo an update
 

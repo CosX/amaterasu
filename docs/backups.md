@@ -33,7 +33,8 @@ journalctl -u restic-backups-nas
 ## Alerts
 
 `modules/alerts.nix` sends an alert to the `homelab` topic on `ntfy.solgard.solutions` when a
-run fails or when there has been no successful run in 36 hours. The Proxmox job is not covered.
+run fails or when there has been no successful run in 36 hours. The Proxmox job
+reports its own failures to the same topic, set up by `scripts/proxmox/setup.sh`.
 
 ## Restore
 
