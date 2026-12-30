@@ -1,11 +1,16 @@
+<div align="center">
+
 <img src="docs/assets/logo.svg" alt="" width="128" height="128">
 
 # amaterasu
 
+[![Flake check](https://github.com/CosX/amaterasu/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/CosX/amaterasu/actions/workflows/check.yml)
 [![NixOS unstable](https://img.shields.io/badge/NixOS-unstable-5277C3?logo=nixos&logoColor=white)](flake.nix)
 [![Deployed by comin](https://img.shields.io/badge/deployed%20by-comin-e8432e)](https://github.com/nlewo/comin)
 [![Secrets: sops-nix](https://img.shields.io/badge/secrets-sops--nix-1d2440)](https://github.com/Mic92/sops-nix)
 [![Last deploy](https://img.shields.io/github/last-commit/CosX/amaterasu?label=last%20deploy)](https://github.com/CosX/amaterasu/commits/main)
+
+</div>
 
 NixOS config for my home lab. Everything runs on one VM (`homelab`, 192.168.1.10) on a
 Proxmox box with 32 GB of RAM that also serves NFS.
