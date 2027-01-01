@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  unifiImage = "lscr.io/linuxserver/unifi-network-application:10.6.109@sha256:6894641535ce0f052802fa9090789601148f1854fc9a147d88fd7018960f1fc2";
+  unifiImage = "lscr.io/linuxserver/unifi-network-application:10.6.109@sha256:21db65868209269be91392b8a7267a4d868c8dbfac7e46cb64f1a02afdddb385";
   mongoImage = "docker.io/library/mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208";
 
   initScript = builtins.toFile "init-mongo.js" ''
