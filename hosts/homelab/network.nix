@@ -7,7 +7,10 @@ in
   networking.useNetworkd = true;
   networking.useDHCP = false;
   services.resolved.enable = false;
-  networking.nameservers = [ "1.1.1.1" "192.168.1.58" ];
+  networking.nameservers = [
+    "1.1.1.1"
+    "192.168.1.58"
+  ];
 
   systemd.network.networks."10-lan" = {
     matchConfig.Name = "en*";

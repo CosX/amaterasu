@@ -20,7 +20,12 @@
   '';
   virtualisation.oci-containers.containers.adguardhome-sync = lib.mkIf config.homelab.cutover.dns {
     image = "ghcr.io/bakito/adguardhome-sync:v0.10.4@sha256:9d75a47a977f45f19602ceb6a0c739541100d4c9d33b2663f8b0609a84b21d73";
-    cmd = [ "run" "--config" "/config/adguardhome-sync.yaml" "--replica-auto-setup" ];
+    cmd = [
+      "run"
+      "--config"
+      "/config/adguardhome-sync.yaml"
+      "--replica-auto-setup"
+    ];
     environmentFiles = [ config.sops.secrets.adguard-sync-env.path ];
     volumes = [ "/etc/adguardhome-sync.yaml:/config/adguardhome-sync.yaml:ro" ];
     extraOptions = [ "--network=host" ];

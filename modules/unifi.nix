@@ -31,7 +31,10 @@ in
   virtualisation.oci-containers.containers = {
     unifi-mongo = {
       image = mongoImage;
-      cmd = [ "--bind_ip" "127.0.0.1" ];
+      cmd = [
+        "--bind_ip"
+        "127.0.0.1"
+      ];
       environmentFiles = [ config.sops.secrets.unifi-mongo-env.path ];
       volumes = [
         "/var/lib/unifi-mongo:/data/db"

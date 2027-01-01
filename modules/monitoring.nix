@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   exporters = config.services.prometheus.exporters;
 
@@ -9,7 +14,12 @@ let
       http = {
         method = "GET";
         preferred_ip_protocol = "ip4";
-        valid_status_codes = [ 200 204 401 403 ];
+        valid_status_codes = [
+          200
+          204
+          401
+          403
+        ];
       };
     };
   };
@@ -22,12 +32,26 @@ let
   };
 
   arrs = {
-    sonarr = { port = 8989; config = "/var/lib/sonarr/config.xml"; exporterPort = 9708; };
-    radarr = { port = 7878; config = "/var/lib/radarr/config.xml"; exporterPort = 9709; };
-    prowlarr = { port = 9696; config = "/var/lib/prowlarr/config.xml"; exporterPort = 9710; };
+    sonarr = {
+      port = 8989;
+      config = "/var/lib/sonarr/config.xml";
+      exporterPort = 9708;
+    };
+    radarr = {
+      port = 7878;
+      config = "/var/lib/radarr/config.xml";
+      exporterPort = 9709;
+    };
+    prowlarr = {
+      port = 9696;
+      config = "/var/lib/prowlarr/config.xml";
+      exporterPort = 9710;
+    };
   };
 
-  dashboards = pkgs.writeTextDir "homelab.json" (builtins.toJSON (import ./dashboards/homelab.nix { inherit lib; }));
+  dashboards = pkgs.writeTextDir "homelab.json" (
+    builtins.toJSON (import ./dashboards/homelab.nix { inherit lib; })
+  );
 in
 {
   services.caddy.globalConfig = ''
@@ -66,13 +90,17 @@ in
         listenAddress = "127.0.0.1";
         runAsLocalSuperUser = true;
       };
-    } // lib.mapAttrs' (name: a: lib.nameValuePair "exportarr-${name}" {
-      enable = true;
-      listenAddress = "127.0.0.1";
-      port = a.exporterPort;
-      url = "http://127.0.0.1:${toString a.port}";
-      environment.CONFIG = "%d/config";
-    }) arrs;
+    }
+    // lib.mapAttrs' (
+      name: a:
+      lib.nameValuePair "exportarr-${name}" {
+        enable = true;
+        listenAddress = "127.0.0.1";
+        port = a.exporterPort;
+        url = "http://127.0.0.1:${toString a.port}";
+        environment.CONFIG = "%d/config";
+      }
+    ) arrs;
 
     scrapeConfigs = [
       (job "prometheus" config.services.prometheus.port)
@@ -104,13 +132,17 @@ in
           }
         ];
       }
-    ] ++ lib.mapAttrsToList (name: a: job name a.exporterPort) arrs;
+    ]
+    ++ lib.mapAttrsToList (name: a: job name a.exporterPort) arrs;
   };
 
-  systemd.services = lib.mapAttrs' (name: a: lib.nameValuePair "prometheus-exportarr-${name}-exporter" {
-    after = [ "${name}.service" ];
-    serviceConfig.LoadCredential = [ "config:${a.config}" ];
-  }) arrs;
+  systemd.services = lib.mapAttrs' (
+    name: a:
+    lib.nameValuePair "prometheus-exportarr-${name}-exporter" {
+      after = [ "${name}.service" ];
+      serviceConfig.LoadCredential = [ "config:${a.config}" ];
+    }
+  ) arrs;
 
   sops.secrets.grafana-admin-password.owner = "grafana";
   sops.secrets.grafana-secret-key.owner = "grafana";

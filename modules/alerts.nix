@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   ntfyPort = 2586;
   textfileDir = "/var/lib/node-exporter-textfile";
@@ -28,7 +33,11 @@ in
     };
 
     alertmanagers = [
-      { static_configs = [ { targets = [ "127.0.0.1:${toString config.services.prometheus.alertmanager.port}" ]; } ]; }
+      {
+        static_configs = [
+          { targets = [ "127.0.0.1:${toString config.services.prometheus.alertmanager.port}" ]; }
+        ];
+      }
     ];
 
     alertmanager = {
@@ -60,22 +69,32 @@ in
           {
             name = "homelab";
             rules = [
-              (alert "BackupFailed" ''node_systemd_unit_state{name="restic-backups-nas.service",state="failed"} == 1'' "0m"
-                "The restic backup failed")
+              (alert "BackupFailed"
+                ''node_systemd_unit_state{name="restic-backups-nas.service",state="failed"} == 1''
+                "0m"
+                "The restic backup failed"
+              )
               (alert "BackupStale" "time() - restic_last_success_timestamp_seconds > 36 * 3600" "5m"
-                "No successful restic backup in 36 hours")
+                "No successful restic backup in 36 hours"
+              )
               (alert "BackupMetricMissing" "absent(restic_last_success_timestamp_seconds)" "1h"
-                "restic has not reported a successful backup")
-              (alert "UnitFailed" ''node_systemd_unit_state{name!="restic-backups-nas.service",state="failed"} == 1'' "5m"
-                "{{ $labels.name }} failed")
-              (alert "SiteDown" "probe_success == 0" "5m"
-                "{{ $labels.instance }} is down")
-              (alert "TargetDown" "up == 0" "10m"
-                "Prometheus cannot scrape {{ $labels.job }}")
-              (alert "DiskFull" ''1 - node_filesystem_avail_bytes{mountpoint=~"/|/srv/nas/immich|/srv/backup/restic"} / node_filesystem_size_bytes > 0.85'' "15m"
-                "{{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full")
+                "restic has not reported a successful backup"
+              )
+              (alert "UnitFailed"
+                ''node_systemd_unit_state{name!="restic-backups-nas.service",state="failed"} == 1''
+                "5m"
+                "{{ $labels.name }} failed"
+              )
+              (alert "SiteDown" "probe_success == 0" "5m" "{{ $labels.instance }} is down")
+              (alert "TargetDown" "up == 0" "10m" "Prometheus cannot scrape {{ $labels.job }}")
+              (alert "DiskFull"
+                ''1 - node_filesystem_avail_bytes{mountpoint=~"/|/srv/nas/immich|/srv/backup/restic"} / node_filesystem_size_bytes > 0.85''
+                "15m"
+                "{{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
+              )
               (alert "CertExpiring" "probe_ssl_earliest_cert_expiry - time() < 14 * 86400" "1h"
-                "The certificate for {{ $labels.instance }} expires in {{ $value | humanizeDuration }}")
+                "The certificate for {{ $labels.instance }} expires in {{ $value | humanizeDuration }}"
+              )
             ];
           }
         ];
@@ -83,19 +102,22 @@ in
     ];
   };
 
-  networking.hosts."192.168.1.10" = map (sub: "${sub}.solgard.solutions")
-    (lib.remove "blog" (lib.attrNames config.homelab.vhosts));
+  networking.hosts."192.168.1.10" = map (sub: "${sub}.solgard.solutions") (
+    lib.remove "blog" (lib.attrNames config.homelab.vhosts)
+  );
 
   systemd.tmpfiles.rules = [ "d ${textfileDir} 0755 root root -" ];
 
-  systemd.services.restic-backups-nas.serviceConfig.ExecStartPost = lib.getExe (pkgs.writeShellApplication {
-    name = "restic-report-success";
-    runtimeInputs = [ pkgs.coreutils ];
-    text = ''
-      tmp=$(mktemp ${textfileDir}/restic.XXXXXX)
-      echo "restic_last_success_timestamp_seconds $(date +%s)" > "$tmp"
-      chmod 644 "$tmp"
-      mv "$tmp" ${textfileDir}/restic.prom
-    '';
-  });
+  systemd.services.restic-backups-nas.serviceConfig.ExecStartPost = lib.getExe (
+    pkgs.writeShellApplication {
+      name = "restic-report-success";
+      runtimeInputs = [ pkgs.coreutils ];
+      text = ''
+        tmp=$(mktemp ${textfileDir}/restic.XXXXXX)
+        echo "restic_last_success_timestamp_seconds $(date +%s)" > "$tmp"
+        chmod 644 "$tmp"
+        mv "$tmp" ${textfileDir}/restic.prom
+      '';
+    }
+  );
 }

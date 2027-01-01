@@ -1,13 +1,23 @@
 # The arcade cocktail table: a laptop running Batocera, not managed by Nix.
 # See docs/arcade.md.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.homelab.arcade;
   stateDir = "/var/lib/arcade";
 
   pull = pkgs.writeShellApplication {
     name = "arcade-pull";
-    runtimeInputs = [ pkgs.coreutils pkgs.netcat pkgs.openssh pkgs.rsync ];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.netcat
+      pkgs.openssh
+      pkgs.rsync
+    ];
     text = ''
       host="''${1:?usage: arcade-pull <address>}"
       cd "''${STATE_DIRECTORY:?}"

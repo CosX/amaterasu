@@ -1,9 +1,17 @@
-{ config, lib, pkgs, nixpkgs-immich, ... }:
 {
-  assertions = [{
-    assertion = lib.versionAtLeast config.services.immich.package.version "4.0.1";
-    message = "immich ${config.services.immich.package.version} is older than the live DB schema (v4.0.1); Immich can't be downgraded";
-  }];
+  config,
+  lib,
+  pkgs,
+  nixpkgs-immich,
+  ...
+}:
+{
+  assertions = [
+    {
+      assertion = lib.versionAtLeast config.services.immich.package.version "4.0.1";
+      message = "immich ${config.services.immich.package.version} is older than the live DB schema (v4.0.1); Immich can't be downgraded";
+    }
+  ];
 
   services.immich = {
     enable = true;

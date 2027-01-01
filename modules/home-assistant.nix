@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   zigbee = "/dev/serial/by-id/usb-ITEAD_SONOFF_Zigbee_3.0_USB_Dongle_Plus_V2_20231101083603-if00";
   cards = pkgs.home-assistant-custom-lovelace-modules;
@@ -20,8 +25,11 @@ in
       "${cards.bubble-card}:/config/www/community/Bubble-Card:ro"
       "${clockWeatherCard}:/config/www/community/clock-weather-card:ro"
     ];
-    extraOptions = [ "--network=host" "--privileged" ]
-      ++ lib.optional config.homelab.cutover.hardware "--device=${zigbee}:/dev/ttyACM0";
+    extraOptions = [
+      "--network=host"
+      "--privileged"
+    ]
+    ++ lib.optional config.homelab.cutover.hardware "--device=${zigbee}:/dev/ttyACM0";
   };
   systemd.tmpfiles.rules = [ "d /var/lib/home-assistant 0750 root root -" ];
   hardware.bluetooth.enable = true;

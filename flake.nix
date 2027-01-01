@@ -19,18 +19,27 @@
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-immich, disko, sops-nix, comin, ... }: {
-    nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit nixpkgs-immich; };
-      modules = [
-        disko.nixosModules.disko
-        sops-nix.nixosModules.sops
-        comin.nixosModules.comin
-        # From 0.15 on, the comin module takes its package from this overlay
-        { nixpkgs.overlays = [ comin.overlays.default ]; }
-        ./hosts/homelab
-      ];
+  outputs =
+    {
+      nixpkgs,
+      nixpkgs-immich,
+      disko,
+      sops-nix,
+      comin,
+      ...
+    }:
+    {
+      nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit nixpkgs-immich; };
+        modules = [
+          disko.nixosModules.disko
+          sops-nix.nixosModules.sops
+          comin.nixosModules.comin
+          # From 0.15 on, the comin module takes its package from this overlay
+          { nixpkgs.overlays = [ comin.overlays.default ]; }
+          ./hosts/homelab
+        ];
+      };
     };
-  };
 }

@@ -1,9 +1,20 @@
 # Restarts the host when a new kernel is waiting. See docs/patching.md.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   rebootIfNeeded = pkgs.writeShellApplication {
     name = "reboot-if-needed";
-    runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.gnugrep pkgs.gnused config.systemd.package ];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.curl
+      pkgs.gnugrep
+      pkgs.gnused
+      config.systemd.package
+    ];
     text = ''
       changed=
       # kernel-modules includes the NVIDIA driver

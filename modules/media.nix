@@ -4,14 +4,18 @@
     enable = true;
     user = "media";
     group = "media";
-  } // lib.optionalAttrs config.homelab.cutover.hardware {
+  }
+  // lib.optionalAttrs config.homelab.cutover.hardware {
     hardwareAcceleration = {
       enable = true;
       type = "nvenc";
       device = "/dev/nvidia0";
     };
   };
-  users.users.media.extraGroups = [ "video" "render" ];
+  users.users.media.extraGroups = [
+    "video"
+    "render"
+  ];
 
   services.sonarr = {
     enable = true;

@@ -1,7 +1,17 @@
 { lib, ... }:
 let
   nas = "192.168.1.2";
-  nfsOpts = [ "nfsvers=4" "hard" "timeo=600" "retrans=3" "proto=tcp" "noatime" "_netdev" "x-systemd.automount" "x-systemd.idle-timeout=0" ];
+  nfsOpts = [
+    "nfsvers=4"
+    "hard"
+    "timeo=600"
+    "retrans=3"
+    "proto=tcp"
+    "noatime"
+    "_netdev"
+    "x-systemd.automount"
+    "x-systemd.idle-timeout=0"
+  ];
   nfs = subdir: {
     device = "${nas}:/k8s/${subdir}";
     fsType = "nfs";
@@ -10,7 +20,11 @@ let
   bind = path: {
     device = path;
     fsType = "none";
-    options = [ "bind" "_netdev" "x-systemd.requires-mounts-for=${path}" ];
+    options = [
+      "bind"
+      "_netdev"
+      "x-systemd.requires-mounts-for=${path}"
+    ];
   };
 in
 {

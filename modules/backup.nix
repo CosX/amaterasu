@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   staging = "/var/backup/state";
 
@@ -54,7 +59,12 @@ in
       "/var/lib/jellyfin/log"
       "/var/lib/private/AdGuardHome/data/querylog.json*"
       "/var/lib/syncthing/index-v2"
-    ] ++ lib.concatMap (db: [ db "${db}-wal" "${db}-shm" ]) sqliteDbs;
+    ]
+    ++ lib.concatMap (db: [
+      db
+      "${db}-wal"
+      "${db}-shm"
+    ]) sqliteDbs;
 
     backupPrepareCommand = ''
       set -euo pipefail

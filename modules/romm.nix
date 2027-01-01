@@ -29,7 +29,10 @@ in
   services.restic.backups.nas = {
     paths = [ stateDir ];
     # Covers and screenshots, downloaded again by a scan
-    exclude = [ "${stateDir}/resources" "${stateDir}/redis" ];
+    exclude = [
+      "${stateDir}/resources"
+      "${stateDir}/redis"
+    ];
   };
 
   virtualisation.oci-containers.containers.romm = {
@@ -63,13 +66,22 @@ in
       "${stateDir}/resources:/romm/resources"
       "${stateDir}/redis:/redis-data"
     ];
-    extraOptions = [ "--cap-drop=ALL" "--security-opt=no-new-privileges" ];
+    extraOptions = [
+      "--cap-drop=ALL"
+      "--security-opt=no-new-privileges"
+    ];
   };
 
   systemd.services.podman-romm = {
-    after = [ "postgresql.service" "postgresql.target" ];
+    after = [
+      "postgresql.service"
+      "postgresql.target"
+    ];
     # A PostgreSQL restart replaces the socket directory, so RomM has to restart with it
-    requires = [ "postgresql.service" "postgresql.target" ];
+    requires = [
+      "postgresql.service"
+      "postgresql.target"
+    ];
   };
 
   systemd.tmpfiles.rules = map (dir: "d ${stateDir}${dir} 0750 romm romm -") [

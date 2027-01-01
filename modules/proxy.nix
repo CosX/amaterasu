@@ -6,16 +6,18 @@ in
 {
   options.homelab.vhosts = lib.mkOption {
     default = { };
-    type = lib.types.attrsOf (lib.types.submodule {
-      options = {
-        upstream = lib.mkOption { type = lib.types.str; };
-        extraConfig = lib.mkOption {
-          type = lib.types.lines;
-          default = "";
-          description = "Extra Caddy directives inside the reverse_proxy block.";
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        options = {
+          upstream = lib.mkOption { type = lib.types.str; };
+          extraConfig = lib.mkOption {
+            type = lib.types.lines;
+            default = "";
+            description = "Extra Caddy directives inside the reverse_proxy block.";
+          };
         };
-      };
-    });
+      }
+    );
   };
 
   config = {
@@ -35,7 +37,8 @@ in
 
     services.caddy = {
       enable = true;
-      virtualHosts = lib.mapAttrs' (sub: v:
+      virtualHosts = lib.mapAttrs' (
+        sub: v:
         lib.nameValuePair "${sub}.${domain}" {
           useACMEHost = domain;
           extraConfig = ''
@@ -43,7 +46,8 @@ in
               ${v.extraConfig}
             }
           '';
-        }) cfg;
+        }
+      ) cfg;
     };
   };
 }
